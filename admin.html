@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>管理頁｜好運開箱所 獎品衝刺賽（新春版）</title>
+  <link rel="stylesheet" href="css/admin.css?v=3d9">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>好運開箱所｜獎品衝刺賽 <span>管理頁</span></h1>
+      <p class="muted">此頁面請開在主控電腦的另一個視窗，不要投影。所有操作即時同步到主畫面。</p>
+    </div>
+    <a class="btn ghost" href="index.html" target="luckyRaceMain">開啟主畫面</a>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>抽獎模式</h2>
+      <div class="mode-switch">
+        <button class="mode-btn" data-mode="formal">
+          <b>正式抽獎模式</b><small>正式紀錄，活動當天使用</small>
+        </button>
+        <button class="mode-btn" data-mode="test">
+          <b>測試模式</b><small>獨立存檔，不影響正式紀錄</small>
+        </button>
+      </div>
+      <p class="muted">兩種模式的資料分開儲存。切換模式前，主畫面需先結束進行中的那一輪。</p>
+    </section>
+
+    <section class="card">
+      <h2>活動狀態 <span id="modeTag" class="tag"></span></h2>
+      <div id="error" class="error"></div>
+      <div class="kv" id="summary"></div>
+      <div class="actions">
+        <button class="btn primary" id="btnSkip">⏭ 跳過行駛動畫，直接揭曉</button>
+        <button class="btn" id="btnCsv">⬇ 匯出 CSV 抽獎紀錄</button>
+        <button class="btn danger" id="btnReset">重置活動…</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>抽獎紀錄</h2>
+      <table>
+        <thead><tr><th>順序</th><th>車手</th><th>獎品</th><th>獎品名稱</th><th>開始時間</th><th>揭曉時間</th><th>狀態</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" class="muted">尚無抽獎紀錄。</p>
+    </section>
+
+    <section class="card">
+      <h2>快捷鍵（主畫面）</h2>
+      <ul class="keys">
+        <li><kbd>0</kbd><kbd>7</kbd> 輸入兩位數選擇車手</li>
+        <li><kbd>Enter</kbd> 開始衝刺 / 下一位</li>
+        <li><kbd>S</kbd> 跳過行駛動畫</li>
+        <li><kbd>F</kbd> 全螢幕　<kbd>M</kbd> 音效開關　<kbd>Esc</kbd> 取消選擇</li>
+      </ul>
+    </section>
+  </main>
+
+  <dialog id="resetDlg">
+    <form method="dialog">
+      <h2>⚠ 確定要重置「<span id="dlgMode"></span>」嗎？</h2>
+      <p>這會<b>清除所有抽獎紀錄</b>，並將獎品<b>重新洗牌</b>，無法復原。<br>建議先匯出 CSV 備份。</p>
+      <p>請輸入 <code>重置</code> 兩個字以確認：</p>
+      <input id="dlgInput" autocomplete="off" placeholder="重置">
+      <div class="actions">
+        <button value="cancel" class="btn">取消</button>
+        <button value="ok" id="dlgOk" class="btn danger" disabled>確定重置</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/config.js?v=3d9"></script>
+  <script src="js/store.js?v=3d9"></script>
+  <script src="js/admin.js?v=3d9"></script>
+</body>
+</html>

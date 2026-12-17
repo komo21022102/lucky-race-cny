@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#7E1D20">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>好運開箱所｜獎品衝刺賽（新春版）</title>
+  <link rel="stylesheet" href="css/style.css?v=cny4">
+</head>
+<body>
+  <!-- 手繪毛邊濾鏡：讓窗格、插畫邊緣有一點不規則 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!-- 小羊插畫的深色描邊 -->
+    <filter id="sheepLine" x="-10%" y="-10%" width="120%" height="120%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="1.8" result="d" />
+      <feFlood flood-color="#5E2A25" />
+      <feComposite in2="d" operator="in" result="o" />
+      <feMerge><feMergeNode in="o" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7" result="t" />
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="5" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+  <div id="stage">
+    <div id="decor" aria-hidden="true"></div>
+    <canvas id="gl"></canvas>
+    <canvas id="board"></canvas>
+
+    <div id="decorTop" aria-hidden="true"></div>
+    <header id="titleBlock">
+      <svg id="dotTitle" class="dots" aria-hidden="true"></svg>
+      <div class="brand" id="brandTitle">好運開箱所</div>
+      <div class="sub">
+        <span class="pill" id="brandSub">獎品衝刺賽</span>
+        <span class="mode-badge" id="modeBadge">測試模式</span>
+      </div>
+      <p class="tagline" id="tagline"></p>
+      <div class="view-hint"><span class="desk">拖曳畫面可調整視角・滾輪縮放・雙擊重置</span><span class="mob">拖曳調整視角・雙指縮放</span></div>
+    </header>
+
+    <svg id="dotFooter" class="dots" aria-hidden="true"></svg>
+
+    <div id="raceHud" class="race-hud pane">
+      <span class="dot"></span><b id="hudDriver">07</b> 號 <span id="hudName">小羊</span> 衝刺中…
+    </div>
+
+    <section id="panel" class="pane">
+      <div class="stats">
+        <div class="stat">
+          <div class="label">剩餘獎品</div>
+          <div class="value"><b id="remain">30</b><small id="remainTotal">/ 30</small></div>
+        </div>
+        <div class="stat grow">
+          <div class="label">抽獎進度</div>
+          <div class="value"><b id="progress">0</b><small id="progressTotal">/ 30</small></div>
+          <div class="bar"><i id="bar"></i></div>
+        </div>
+        <div class="tools">
+          <button id="btnFull" class="icon-btn" title="全螢幕（F）" aria-label="全螢幕">
+            <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+          </button>
+          <button id="btnSound" class="icon-btn" title="音效開關（M）" aria-label="音效開關">
+            <svg class="on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></svg>
+            <svg class="off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M17 9l5 6M22 9l-5 6" /></svg>
+          </button>
+          <button id="btnAdmin" class="icon-btn" title="開啟管理頁" aria-label="管理頁">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" /></svg>
+          </button>
+          <button id="btnReset" class="icon-btn" title="重置／重新整理" aria-label="重置">
+            <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 4v5h-5" /></svg>
+          </button>
+          <button id="btnView" class="icon-btn" title="重置視角（拖曳畫面可調整傾斜、滾輪縮放、雙擊重置）" aria-label="重置視角">
+            <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /><path d="M12 8l4 2.3v4.4L12 17l-4-2.3v-4.4z" /></svg>
+          </button>
+        </div>
+      </div>
+      <div class="selected" id="selInfo"><span class="hint">點選賽道上的小羊車手，或下方編號</span></div>
+      <div class="chips" id="chips"></div>
+      <button id="btnGo" class="go" disabled>開始衝刺</button>
+    </section>
+
+    <div id="countdown" class="countdown"><span id="cdNum">3</span></div>
+
+    <div id="reveal" class="reveal">
+      <div class="rays"></div>
+      <div id="revealDecor" aria-hidden="true"></div>
+      <div class="burst"></div>
+      <div class="gift-stage">
+        <div class="gift-glow"></div>
+        <canvas id="giftCv"></canvas>
+        <svg id="giftSvg" class="gift-svg" viewBox="0 0 300 300" aria-hidden="true">
+          <ellipse cx="150" cy="268" rx="96" ry="14" fill="rgba(80,10,12,0.3)" />
+          <g class="box">
+            <rect x="62" y="130" width="176" height="132" rx="10" fill="var(--gift)" />
+            <rect x="62" y="130" width="176" height="132" rx="10" fill="url(#shadeV)" />
+            <rect x="136" y="130" width="28" height="132" fill="#C8323A" />
+          </g>
+          <g class="lid">
+            <rect x="50" y="102" width="200" height="38" rx="8" fill="var(--gift)" />
+            <rect x="50" y="102" width="200" height="38" rx="8" fill="url(#shadeV)" />
+            <rect x="136" y="102" width="28" height="38" fill="#C8323A" />
+            <path d="M150 102 C120 60 82 66 92 92 C98 104 130 104 150 102 Z" fill="#C8323A" stroke="#8E2226" stroke-width="3" />
+            <path d="M150 102 C180 60 218 66 208 92 C202 104 170 104 150 102 Z" fill="#C8323A" stroke="#8E2226" stroke-width="3" />
+            <circle cx="150" cy="100" r="11" fill="#D9464A" />
+          </g>
+          <defs>
+            <linearGradient id="shadeV" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity=".18" />
+              <stop offset=".6" stop-color="#000" stop-opacity="0" />
+              <stop offset="1" stop-color="#000" stop-opacity=".18" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="rv-sheep" id="rvSheep"></div>
+      <div class="reveal-text">
+        <div class="who"><span class="driver-tag" id="rvDriver">07</span> 號幸運小羊 <b id="rvSheepName"></b></div>
+        <div class="headline">恭喜獲得 <b id="rvPrize">12</b> 號獎品！</div>
+        <div class="prize-name" id="rvName"></div>
+        <div class="recovered" id="rvRecovered">⟲ 已從上次中斷處恢復本輪抽獎結果</div>
+        <button id="btnNext" class="go next">下一位</button>
+      </div>
+    </div>
+
+    <div id="finished" class="finished">
+      <div class="card">
+        <div class="headline">全部獎品已抽出！</div>
+        <p>感謝大家參與，請到管理頁匯出抽獎紀錄。</p>
+      </div>
+    </div>
+
+    <!-- 重置對話框：重新整理（保留紀錄）／全部重抽（清除紀錄、重新洗牌） -->
+    <div id="resetDlg" class="reset-dlg" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+      <div class="card pane">
+        <h2 id="resetTitle">要重新開始嗎？</h2>
+        <button id="rsReload" class="rs-btn">
+          <b>重新整理畫面</b>
+          <span>保留目前的抽獎紀錄，只重新載入畫面（畫面卡住時用）</span>
+        </button>
+        <button id="rsRedraw" class="rs-btn danger">
+          <b id="rsRedrawLabel">全部重抽</b>
+          <span id="rsRedrawHint">清除所有抽獎紀錄、獎品重新洗牌（無法復原）</span>
+        </button>
+        <button id="rsCancel" class="rs-cancel">取消</button>
+      </div>
+    </div>
+
+    <canvas id="fx"></canvas>
+    <div id="toast" class="toast"></div>
+
+    <div id="fatal" class="fatal">
+      <div class="card">
+        <h2>無法載入抽獎資料</h2>
+        <p id="fatalMsg"></p>
+        <p>為了避免重新洗牌造成不公平，系統不會自動覆蓋資料。請開啟 <a href="admin.html" target="luckyRaceAdmin">管理頁</a> 檢查或重置。</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js?v=cny4"></script>
+  <script src="js/config.js?v=cny4"></script>
+  <script src="js/sheep.js?v=cny4"></script>
+  <script src="js/store.js?v=cny4"></script>
+  <script src="js/maze.js?v=cny4"></script>
+  <script src="js/render.js?v=cny4"></script>
+  <script src="js/render3d.js?v=cny4"></script>
+  <script src="js/giftshow.js?v=cny4"></script>
+  <script src="js/audio.js?v=cny4"></script>
+  <script src="js/fx.js?v=cny4"></script>
+  <script src="js/decor.js?v=cny4"></script>
+  <script src="js/main.js?v=cny4"></script>
+  <script src="js/reset.js?v=cny4"></script>
+</body>
+</html>
